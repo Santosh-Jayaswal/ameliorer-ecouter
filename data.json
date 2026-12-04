@@ -1,0 +1,31 @@
+{
+  "A1": [
+    { "title": "01. Se présenter (Débutant)", "file": "A1/track1.mp3" },
+    { "title": "02. Au café", "file": "A1/track2.mp3" },
+    { "title": "03. Les chiffres et l'heure", "file": "A1/track3.mp3" }
+  ],
+  "A2": [
+    { "title": "01. Mes dernières vacances", "file": "A2/track1.mp3" },
+    { "title": "02. Faire les courses", "file": "A2/track2.mp3" }
+  ],
+  "B1": [
+    { "title": "01. T1-B1-37", "file": "B1/t1-b1-37.m4a" },
+    { "title": "01. T1-B1-38", "file": "B1/t1-b1-38.m4a" },
+    { "title": "01. T1-B1-39", "file": "B1/t1-b1-39.m4a" },
+    { "title": "01. T1-B1-40", "file": "B1/t1-b1-40.m4a" },
+    { "title": "01. T1-B1-41", "file": "B1/t1-b1-41.m4a" },
+    { "title": "01. T1-B1-42", "file": "B1/t1-b1-42.m4a" },
+    { "title": "01. T1-B1-43", "file": "B1/t1-b1-43.m4a" },
+    { "title": "01. T1-B1-44", "file": "B1/t1-b1-44.m4a" },
+    { "title": "01. T1-B1-45", "file": "B1/t1-b1-45.m4a" },
+    { "title": "01. T1-B1-46", "file": "B1/t1-b1-46.m4a" },
+    { "title": "01. T1-B1-47", "file": "B1/t1-b1-47.m4a" },
+    { "title": "01. T1-B1-48", "file": "B1/t1-b1-48.m4a" },
+    { "title": "01. T1-B1-49", "file": "B1/t1-b1-49.m4a" },
+    { "title": "01. T1-B1-50", "file": "B1/t1-b1-50.m4a" }
+  ],
+  "B2": [
+    { "title": "01. Débat sur l'écologie", "file": "B2/track1.mp3" },
+    { "title": "02. La culture et le cinéma", "file": "B2/track2.mp3" }
+  ]
+}
