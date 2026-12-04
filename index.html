@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Améliorer Écouter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <main class="player-container">
+    <header class="app-header">
+      <div class="french-accent"></div>
+      <h1>Améliorer Écouter</h1>
+      <p class="subtitle">Votre compagnon d'écoute en français</p>
+    </header>
+
+    <!-- Dropdown Selection Area -->
+    <section class="selection-area">
+      <div class="input-group">
+        <label for="folder-select">Niveau (Dossier) :</label>
+        <select id="folder-select">
+          <option value="A1">A1 - Débutant</option>
+          <option value="A2">A2 - Élémentaire</option>
+          <option value="B1">B1 - Intermédiaire</option>
+          <option value="B2">B2 - Avancé</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="track-select">Piste audio :</label>
+        <select id="track-select">
+          <option value="">Chargement...</option>
+        </select>
+      </div>
+
+      <button id="play-all-btn" class="btn-secondary">
+        ▶ Tout écouter (Play All)
+      </button>
+    </section>
+
+    <!-- Now Playing Display -->
+    <section class="now-playing">
+      <span id="current-level-badge" class="badge">A1</span>
+      <h2 id="track-title">Sélectionnez une piste</h2>
+      <p id="status-text" class="status">Prêt à écouter</p>
+    </section>
+
+    <!-- Progress Bar -->
+    <section class="progress-section">
+      <input type="range" id="progress-bar" value="0" min="0" max="100" step="0.1">
+      <div class="time-display">
+        <span id="current-time">0:00</span>
+        <span id="duration">0:00</span>
+      </div>
+    </section>
+
+    <!-- Main Controls -->
+    <section class="controls">
+      <button id="loop-btn" class="ctrl-btn" title="Boucle (Loop)">
+        🔁
+      </button>
+      <button id="prev-btn" class="ctrl-btn" title="Précédent">
+        ⏮
+      </button>
+      <button id="play-pause-btn" class="ctrl-btn play-btn" title="Lecture / Pause">
+        ▶
+      </button>
+      <button id="next-btn" class="ctrl-btn" title="Suivant">
+        ⏭
+      </button>
+    </section>
+
+    <audio id="audio-player" preload="metadata"></audio>
+  </main>
+
+  <script>
+    const audio = document.getElementById('audio-player');
+    const folderSelect = document.getElementById('folder-select');
+    const trackSelect = document.getElementById('track-select');
+    const playAllBtn = document.getElementById('play-all-btn');
+    const playPauseBtn = document.getElementById('play-pause-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const loopBtn = document.getElementById('loop-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const currentTimeEl = document.getElementById('current-time');
+    const durationEl = document.getElementById('duration');
+    const trackTitleEl = document.getElementById('track-title');
+    const badgeEl = document.getElementById('current-level-badge');
+    const statusTextEl = document.getElementById('status-text');
+
+    let musicData = {};
+    let currentFolder = 'A1';
+    let currentTrackIndex = 0;
+    let isPlayAll = false;
+    let isLooping = false;
+
+    // 1. Fetch data.json
+    fetch('data.json')
+      .then(response => response.json())
+      .then(data => {
+        musicData = data;
+        populateTracks(currentFolder);
+      })
+      .catch(err => {
+        console.error('Erreur de chargement JSON:', err);
+        trackTitleEl.textContent = "Erreur: Utilisez un serveur local";
+        statusTextEl.textContent = "Ouvrez via Live Server ou hébergez le site.";
+      });
+
+    // 2. Populate Track Dropdown based on selected folder
+    function populateTracks(folder) {
+      currentFolder = folder;
+      const tracks = musicData[folder] || [];
+      trackSelect.innerHTML = '';
+
+      tracks.forEach((track, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = track.title;
+        trackSelect.appendChild(option);
+      });
+
+      if (tracks.length > 0) {
+        loadTrack(0, false);
+      } else {
+        trackTitleEl.textContent = "Aucune piste disponible";
+      }
+    }
+
+    // 3. Load a specific track
+    function loadTrack(index, autoPlay = true) {
+      const tracks = musicData[currentFolder];
+      if (!tracks || !tracks[index]) return;
+
+      currentTrackIndex = index;
+      trackSelect.value = index;
+      const track = tracks[index];
+
+      audio.src = track.file;
+      trackTitleEl.textContent = track.title;
+      badgeEl.textContent = currentFolder;
+      progressBar.value = 0;
+      currentTimeEl.textContent = "0:00";
+
+      if (autoPlay) {
+        playAudio();
+      } else {
+        pauseAudio();
+      }
+    }
+
+    function playAudio() {
+      audio.play().then(() => {
+        playPauseBtn.textContent = '⏸';
+        statusTextEl.textContent = isPlayAll ? "Mode: Tout écouter" : "En cours de lecture...";
+      }).catch(err => {
+        console.warn("Lecture bloquée par le navigateur:", err);
+      });
+    }
+
+    function pauseAudio() {
+      audio.pause();
+      playPauseBtn.textContent = '▶';
+      statusTextEl.textContent = "En pause";
+    }
+
+    // Event Listeners
+    folderSelect.addEventListener('change', (e) => {
+      isPlayAll = false;
+      updatePlayAllUI();
+      populateTracks(e.target.value);
+    });
+
+    trackSelect.addEventListener('change', (e) => {
+      loadTrack(parseInt(e.target.value), true);
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        playAudio();
+      } else {
+        pauseAudio();
+      }
+    });
+
+    // Play All Option
+    playAllBtn.addEventListener('click', () => {
+      isPlayAll = !isPlayAll;
+      updatePlayAllUI();
+      if (isPlayAll) {
+        loadTrack(0, true);
+      }
+    });
+
+    function updatePlayAllUI() {
+      if (isPlayAll) {
+        playAllBtn.classList.add('active');
+        playAllBtn.textContent = '⏹ Arrêter Tout écouter';
+      } else {
+        playAllBtn.classList.remove('active');
+        playAllBtn.textContent = '▶ Tout écouter (Play All)';
+      }
+    }
+
+    // Loop Option
+    loopBtn.addEventListener('click', () => {
+      isLooping = !isLooping;
+      audio.loop = isLooping;
+      loopBtn.classList.toggle('active', isLooping);
+    });
+
+    // Next & Previous Buttons
+    nextBtn.addEventListener('click', () => {
+      const tracks = musicData[currentFolder];
+      let nextIndex = currentTrackIndex + 1;
+      if (nextIndex >= tracks.length) nextIndex = 0;
+      loadTrack(nextIndex, true);
+    });
+
+    prevBtn.addEventListener('click', () => {
+      const tracks = musicData[currentFolder];
+      let prevIndex = currentTrackIndex - 1;
+      if (prevIndex < 0) prevIndex = tracks.length - 1;
+      loadTrack(prevIndex, true);
+    });
+
+    // When track ends
+    audio.addEventListener('ended', () => {
+      if (isLooping) return; // Handled natively by audio.loop
+
+      const tracks = musicData[currentFolder];
+      if (isPlayAll && currentTrackIndex + 1 < tracks.length) {
+        loadTrack(currentTrackIndex + 1, true);
+      } else {
+        isPlayAll = false;
+        updatePlayAllUI();
+        pauseAudio();
+        statusTextEl.textContent = "Terminé";
+      }
+    });
+
+    // Progress Bar & Time Formatting
+    audio.addEventListener('loadedmetadata', () => {
+      durationEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        const progress = (audio.currentTime / audio.duration) * 100;
+        progressBar.value = progress;
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+      }
+    });
+
+    progressBar.addEventListener('input', () => {
+      if (audio.duration) {
+        audio.currentTime = (progressBar.value / 100) * audio.duration;
+      }
+    });
+
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+  </script>
+</body>
+</html>
